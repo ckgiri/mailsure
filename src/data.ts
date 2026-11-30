@@ -80,6 +80,9 @@ export const FREE_DOMAINS: readonly string[] = [
 /**
  * Well-known disposable and temporary email domains. Subdomains match too.
  * Only services that exist to hand out throwaway inboxes are listed.
+ *
+ * This hand-curated list is built into the main entry. `mailsure/disposable`
+ * merges it with the much larger community list in src/disposable-list.ts.
  */
 export const DISPOSABLE_DOMAINS: readonly string[] = [
   // Mailinator and its alternate domains

@@ -1,0 +1,11 @@
+mailsure
+Copyright (c) 2026 CK Giri. Released under the MIT License (see LICENSE).
+
+This package includes the disposable email domain list from
+https://github.com/disposable-email-domains/disposable-email-domains
+(file disposable_email_blocklist.conf), which its contributors dedicated to the
+public domain under CC0 1.0 Universal:
+https://creativecommons.org/publicdomain/zero/1.0/
+
+It is used in src/disposable-list.ts and the mailsure/disposable entry point.
+Thank you to everyone who maintains it.

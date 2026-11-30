@@ -6,6 +6,14 @@ export type { Reason } from "./syntax";
 export { editDistance } from "./suggest";
 export { DISPOSABLE_DOMAINS, FREE_DOMAINS, POPULAR_DOMAINS, ROLE_LOCAL_PARTS } from "./data";
 
+/**
+ * A set of lowercase domains to look up, such as `disposableDomains` from
+ * `mailsure/disposable` or your own `Set`. Only `has` is called.
+ */
+export interface DomainSet {
+  has(domain: string): boolean;
+}
+
 export interface CheckOptions {
   /** Accept disposable addresses (they are still flagged). Default `true`. */
   allowDisposable?: boolean;
@@ -17,8 +25,12 @@ export interface CheckOptions {
   allowUnicode?: boolean;
   /** Extra domains to suggest when a user mistypes them, such as your company domain. */
   domains?: readonly string[];
-  /** Extra disposable domains. Subdomains match too. */
-  disposableDomains?: readonly string[];
+  /**
+   * Extra disposable domains. Subdomains match too. Pass an array, or a set
+   * of lowercase domains such as the full list from `mailsure/disposable`.
+   * A set only flags addresses; it does not stop typo suggestions.
+   */
+  disposableDomains?: readonly string[] | DomainSet;
 }
 
 export interface CheckResult {
@@ -80,12 +92,28 @@ function localOf(input: unknown): string {
   return at > 0 ? s.slice(0, at) : "";
 }
 
-function matchesDomainList(domain: string, builtIn: Set<string>, extra: readonly string[]): boolean {
+/** Caller-supplied disposable domains: a lowercased array, or a set used as is. */
+interface ExtraDomains {
+  list: readonly string[];
+  set?: DomainSet;
+}
+
+const NO_EXTRA: ExtraDomains = { list: [] };
+
+function isDomainSet(value: unknown): value is DomainSet {
+  return typeof value === "object" && value !== null && !Array.isArray(value) && typeof (value as DomainSet).has === "function";
+}
+
+function extraDomains(value: unknown): ExtraDomains {
+  return isDomainSet(value) ? { list: [], set: value } : { list: lower(value as readonly string[] | undefined) };
+}
+
+function matchesDomainList(domain: string, builtIn: Set<string>, extra: ExtraDomains): boolean {
   if (!domain || domain.length > 253) return false;
   let d = domain;
   // Check the domain and each parent domain: "x.mailinator.com" matches "mailinator.com".
   for (let i = 0; i < 127; i++) {
-    if (builtIn.has(d) || extra.includes(d)) return true;
+    if (builtIn.has(d) || extra.list.includes(d) || extra.set?.has(d) === true) return true;
     const dot = d.indexOf(".");
     if (dot < 0) return false;
     d = d.slice(dot + 1);
@@ -94,7 +122,7 @@ function matchesDomainList(domain: string, builtIn: Set<string>, extra: readonly
   return false;
 }
 
-function disposableDomain(domain: string, extra: readonly string[] = []): boolean {
+function disposableDomain(domain: string, extra: ExtraDomains = NO_EXTRA): boolean {
   return matchesDomainList(domain, DISPOSABLE, extra);
 }
 
@@ -106,10 +134,14 @@ function roleLocal(local: string): boolean {
   return ROLES.has(l);
 }
 
-function suggestFor(local: string, domain: string, extraDomains: readonly string[], extraDisposable: readonly string[]): string | undefined {
-  const providers = extraDomains.length ? [...POPULAR_DOMAINS, ...extraDomains] : POPULAR_DOMAINS;
+function suggestFor(local: string, domain: string, extraProviders: readonly string[], extraDisposable: ExtraDomains): string | undefined {
+  const providers = extraProviders.length ? [...POPULAR_DOMAINS, ...extraProviders] : POPULAR_DOMAINS;
+  // Known domains are never "corrected". A set of disposable domains is left out on
+  // purpose: the community list includes look-alikes such as gmial.com that exist to
+  // catch typos, and people who type them almost always meant the real provider.
+  const exactExtra: ExtraDomains = { list: extraDisposable.list };
   const exact = (d: string) =>
-    POPULAR.has(d) || FREE.has(d) || extraDomains.includes(d) || disposableDomain(d, extraDisposable);
+    POPULAR.has(d) || FREE.has(d) || extraProviders.includes(d) || disposableDomain(d, exactExtra);
   const fixed = suggestDomain(domain, providers, exact);
   return fixed ? `${local}@${fixed}` : undefined;
 }
@@ -129,8 +161,8 @@ export function check(email: unknown, options: CheckOptions = {}): CheckResult {
 function checkUnsafe(email: unknown, options: CheckOptions): CheckResult {
   const parsed = parseAddress(email, options);
   const { local, domain } = parsed;
-  const extraDomains = lower(options.domains);
-  const extraDisposable = lower(options.disposableDomains);
+  const extraProviders = lower(options.domains);
+  const extraDisposable = extraDomains(options.disposableDomains);
 
   const result: CheckResult = {
     valid: false,
@@ -144,7 +176,7 @@ function checkUnsafe(email: unknown, options: CheckOptions): CheckResult {
 
   // Suggest a fix when the domain is valid, or broken in a way a typo explains.
   if (local && domain && (!parsed.reason || parsed.reason === "domain" || parsed.reason === "tld")) {
-    const suggestion = suggestFor(local, domain, extraDomains, extraDisposable);
+    const suggestion = suggestFor(local, domain, extraProviders, extraDisposable);
     if (suggestion) result.suggestion = suggestion;
   }
 
@@ -169,7 +201,7 @@ export function suggest(email: unknown, options: Pick<CheckOptions, "domains" | 
     const local = localOf(email);
     if (!local) return undefined;
     const domain = domainOf(email);
-    return suggestFor(local.trim(), domain, lower(options?.domains), lower(options?.disposableDomains));
+    return suggestFor(local.trim(), domain, lower(options?.domains), extraDomains(options?.disposableDomains));
   } catch {
     return undefined;
   }
@@ -178,7 +210,7 @@ export function suggest(email: unknown, options: Pick<CheckOptions, "domains" | 
 /** True when the address (or bare domain) belongs to a known disposable email service. */
 export function isDisposable(emailOrDomain: unknown, options: Pick<CheckOptions, "disposableDomains"> = {}): boolean {
   try {
-    return disposableDomain(domainOf(emailOrDomain), lower(options?.disposableDomains));
+    return disposableDomain(domainOf(emailOrDomain), extraDomains(options?.disposableDomains));
   } catch {
     return false;
   }

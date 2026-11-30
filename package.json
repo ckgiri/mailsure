@@ -1,6 +1,6 @@
 {
   "name": "mailsure",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "A lightweight, zero-dependency library to check email addresses at signup: syntax, typo suggestions (gmial.com → gmail.com), disposable, role and free addresses, and optional MX checks.",
   "keywords": [
     "email",
@@ -19,7 +19,10 @@
     "form",
     "verify",
     "normalize",
+    "blocklist",
     "react",
+    "hook",
+    "react-hook",
     "nextjs"
   ],
   "license": "MIT",
@@ -58,19 +61,59 @@
         "default": "./dist/dns.cjs"
       }
     },
+    "./disposable": {
+      "import": {
+        "types": "./dist/disposable.d.ts",
+        "default": "./dist/disposable.js"
+      },
+      "require": {
+        "types": "./dist/disposable.d.cts",
+        "default": "./dist/disposable.cjs"
+      }
+    },
+    "./react": {
+      "import": {
+        "types": "./dist/react.d.ts",
+        "default": "./dist/react.js"
+      },
+      "require": {
+        "types": "./dist/react.d.cts",
+        "default": "./dist/react.cjs"
+      }
+    },
+    "./dom": {
+      "import": {
+        "types": "./dist/dom.d.ts",
+        "default": "./dist/dom.js"
+      },
+      "require": {
+        "types": "./dist/dom.d.cts",
+        "default": "./dist/dom.cjs"
+      }
+    },
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "NOTICE"
   ],
   "engines": {
     "node": ">=18"
+  },
+  "peerDependencies": {
+    "react": ">=16.8.0"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
   },
   "scripts": {
     "build": "tsup",
     "test": "vitest run",
     "typecheck": "tsc -p .",
+    "update-disposable": "node scripts/update-disposable.mjs",
     "prepublishOnly": "npm run typecheck && npm test && npm run build",
     "release": "npm version patch && git push --follow-tags",
     "release:minor": "npm version minor && git push --follow-tags",
@@ -78,6 +121,10 @@
   },
   "devDependencies": {
     "@types/node": "^20.14.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "tsup": "^8.3.0",
     "typescript": "^5.6.0",
     "vitest": "^2.1.0"

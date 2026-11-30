@@ -3,6 +3,10 @@ description: A throwaway email domain that mailsure doesn't catch.
 title: "Disposable domain: "
 labels: ["domains"]
 body:
+  - type: markdown
+    attributes:
+      value: |
+        mailsure/disposable includes the community list from github.com/disposable-email-domains/disposable-email-domains, updated weekly. Domains that are missing there are best added upstream, so every project benefits; mailsure picks them up within a week.
   - type: input
     id: domain
     attributes:

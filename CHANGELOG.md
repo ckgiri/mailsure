@@ -1,5 +1,16 @@
 # Changelog
 
+## 1.1.0
+
+New features. Nothing changes for existing code; upgrading is safe.
+
+- `mailsure/disposable`: about 10,500 disposable domains, from the community-maintained [disposable-email-domains](https://github.com/disposable-email-domains/disposable-email-domains) list (CC0 1.0) merged with mailsure's own list. Pass it to the main API with `check(email, { disposableDomains })`, or call its `isDisposable`. It's a separate entry so the main bundle stays about 7 KB gzipped; the full list adds about 60 KB, which servers don't mind and signup pages usually don't need. The set is built on first use and lookups take constant time, subdomains included.
+- `disposableDomains` now also accepts a set (any object with `has`), such as the full list or your own `Set`. A set flags addresses but doesn't stop typo suggestions: the community list includes look-alikes such as `gmial.com`, and people who type them almost always meant the real provider.
+- `mailsure/react`: `useEmailCheck(value, options)` checks an input as the user types (debounced, 300 ms by default) and returns `{ result, suggestion, accept }`. React is an optional peer dependency; the other entries never load it.
+- `mailsure/dom`: `attachEmailHint(input, options)` shows "Did you mean …?" under a plain HTML input and fills in the fix on click. Returns a cleanup function. Safe to import on a server.
+- `createEmailChecker`, the debounced `check` behind both, exported from `mailsure/react` and `mailsure/dom` for other frameworks.
+- The disposable list updates itself: a weekly GitHub Actions workflow downloads the community list, runs the tests and opens a pull request for review.
+
 ## 1.0.1
 
 No changes to how the library behaves; upgrading is safe.
