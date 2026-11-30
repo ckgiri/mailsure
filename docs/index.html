@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>mailsure demo</title>
+<meta name="description" content="Check email addresses as you type with mailsure: typo suggestions (gmial.com → gmail.com), disposable, role and free addresses. Runs in your browser.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff; --panel: #f6f8fa; --card: #ffffff; --border: #d0d7de; --text: #1f2328; --muted: #656d76;
+    --accent: #0969da; --accent-bg: #ddf4ff; --accent-text: #ffffff;
+    --ok: #1a7f37; --ok-bg: #dafbe1; --bad: #cf222e; --bad-bg: #ffebe9; --warn: #9a6700; --warn-bg: #fff8c5; --code: #eff1f3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0d1117; --panel: #161b22; --card: #0d1117; --border: #30363d; --text: #e6edf3; --muted: #8b949e;
+      --accent: #58a6ff; --accent-bg: rgba(56,139,253,.18); --accent-text: #0d1117;
+      --ok: #3fb950; --ok-bg: rgba(46,160,67,.18); --bad: #ff7b72; --bad-bg: rgba(248,81,73,.18);
+      --warn: #e3b341; --warn-bg: rgba(187,128,9,.18); --code: #161b22;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 32px 16px 64px; }
+  header h1 { font-size: 40px; margin: 0; letter-spacing: -1px; }
+  header h1 b { color: var(--accent); }
+  header p { margin: 6px 0 0; color: var(--muted); font-size: 18px; }
+  .links { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .links a, .links code { font-size: 14px; padding: 6px 12px; border: 1px solid var(--border); border-radius: 999px; color: var(--text); text-decoration: none; background: var(--panel); }
+  .links code { font-family: ui-monospace, Consolas, monospace; }
+  .links span { font-size: 14px; color: var(--muted); }
+  section { margin-top: 28px; background: var(--panel); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  section > h2 { margin: 0; padding: 14px 18px; font-size: 18px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .step { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-text); font-size: 14px; }
+  .body { padding: 18px; }
+  .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; }
+  @media (max-width: 760px) { .split { grid-template-columns: 1fr; } header h1 { font-size: 32px; } }
+  .form { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px; }
+  .form h3 { margin: 0 0 14px; font-size: 20px; }
+  .form label { display: block; font-size: 14px; font-weight: 600; margin: 12px 0 6px; }
+  .form input[type=email], .form input[type=password], textarea {
+    width: 100%; font: inherit; color: var(--text); background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px;
+  }
+  .form input:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+  .mailsure-hint { margin-top: 8px; font-size: 14px; color: var(--warn); background: var(--warn-bg); border-radius: 6px; padding: 7px 10px; }
+  .mailsure-hint[hidden] { display: none; }
+  .mailsure-hint-fix { font: inherit; font-weight: 700; color: inherit; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+  .signup { margin-top: 18px; width: 100%; font: inherit; font-weight: 600; background: var(--accent); color: var(--accent-text); border: 0; border-radius: 8px; padding: 10px; cursor: pointer; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+  .chips button, button.plain { font: 13px ui-monospace, Consolas, monospace; color: var(--text); background: var(--panel); border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px; cursor: pointer; }
+  .verdict { font-size: 18px; font-weight: 700; margin-bottom: 10px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+  .pill { font-size: 13px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+  .pill.ok { color: var(--ok); background: var(--ok-bg); } .pill.bad { color: var(--bad); background: var(--bad-bg); }
+  .pill.warn { color: var(--warn); background: var(--warn-bg); } .pill.info { color: var(--accent); background: var(--accent-bg); }
+  .pill.off { color: var(--muted); border: 1px solid var(--border); }
+  pre { margin: 0; background: var(--code); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; overflow-x: auto; font: 13px/1.6 ui-monospace, Consolas, monospace; }
+  .toggle { display: flex; gap: 8px; align-items: flex-start; font-size: 15px; margin-top: 14px; cursor: pointer; }
+  .toggle small { display: block; color: var(--muted); }
+  textarea { min-height: 150px; font: 14px/1.6 ui-monospace, Consolas, monospace; resize: vertical; }
+  .table-wrap { overflow-x: auto; margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+  table { border-collapse: collapse; width: 100%; font-size: 14px; }
+  td, th { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; white-space: nowrap; }
+  th { background: var(--panel); }
+  .mono { font-family: ui-monospace, Consolas, monospace; }
+  .summary { margin-top: 10px; font-size: 14px; color: var(--muted); }
+  .note { font-size: 14px; color: var(--muted); margin: 12px 0 0; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 14px; text-align: center; }
+  footer a { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>mail<b>sure</b> demo</h1>
+    <p>Catch email typos and throwaway addresses as people type. Everything runs in your browser.</p>
+    <div class="links">
+      <a href="https://github.com/ckgiri/mailsure">GitHub</a>
+      <a href="https://www.npmjs.com/package/mailsure">npm</a>
+      <code>npm install mailsure</code>
+      <span>mailsure 1.1.0</span>
+    </div>
+  </header>
+
+  <section>
+    <h2><span class="step">1</span> Type an email address</h2>
+    <div class="body split">
+      <div>
+        <form class="form" id="form" novalidate>
+          <h3>Create your account</h3>
+          <label for="email">Email</label>
+          <input type="email" id="email" autocomplete="off" spellcheck="false" placeholder="you@example.com">
+          <label for="password">Password</label>
+          <input type="password" id="password" value="demo-password" autocomplete="off">
+          <button class="signup" type="submit">Sign up</button>
+        </form>
+        <div class="chips" id="chips" aria-label="Examples"></div>
+        <label class="toggle"><input type="checkbox" id="strict">
+          <span>Block disposable addresses with the full list<small>Loads <code>mailsure/disposable</code>: 10,500 domains, about 65 KB</small></span>
+        </label>
+      </div>
+      <div>
+        <div class="verdict" id="verdict">Start typing, or pick an example.</div>
+        <div class="pills" id="pills"></div>
+        <pre id="json">check(email)</pre>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="step">2</span> Check a list</h2>
+    <div class="body">
+      <textarea id="list" aria-label="Email addresses, one per line" spellcheck="false"></textarea>
+      <button class="plain" id="check-list" style="margin-top:10px">Check all</button>
+      <div class="summary" id="summary"></div>
+      <div class="table-wrap" id="list-wrap" hidden><table id="list-table"></table></div>
+      <p class="note">Syntax and lists can't prove that a mailbox exists. For that, send a confirmation email. On a server, <code>mailsure/dns</code> can also check that the domain accepts mail.</p>
+    </div>
+  </section>
+
+  <section>
+    <h2><span class="step">3</span> Add it to your form</h2>
+    <div class="body">
+      <pre>import { attachEmailHint } from "mailsure/dom";
+
+// Shows "Did you mean …?" under the input; clicking it fills in the fix.
+attachEmailHint(document.querySelector("#email"));
+
+// Or check on the server, and block throwaway addresses:
+import { check } from "mailsure";
+import { disposableDomains } from "mailsure/disposable";
+
+const result = check(email, { disposableDomains, allowDisposable: false });
+if (!result.valid) return error(result.reason);</pre>
+    </div>
+  </section>
+
+  <footer>mailsure is open source under the MIT license · <a href="https://github.com/ckgiri/mailsure">github.com/ckgiri/mailsure</a></footer>
+</main>
+
+<script type="module">
+  import { check } from "https://cdn.jsdelivr.net/npm/mailsure@1.1.0/+esm";
+  import { attachEmailHint } from "https://cdn.jsdelivr.net/npm/mailsure@1.1.0/dom/+esm";
+
+  const $ = (id) => document.getElementById(id);
+  const input = $("email");
+  const EXAMPLES = ["rahul@gmial.com", "priya@yahoo.co.ni", "dev@outlok.com", "test@mailinator.com", "admin@acme.in", "amit..k@gmail.com", "neha@rediffmail.com", "sam@0-mail.com"];
+  let options = {};
+  let detach = () => {};
+
+  const REASONS = {
+    empty: "Empty", syntax: "Not a valid address", "too-long": "Too long", domain: "The domain isn't valid",
+    tld: "The ending (like .com) isn't valid", disposable: "Disposable address blocked", role: "Role address blocked", mx: "The domain doesn't accept mail",
+  };
+
+  function render(value) {
+    if (!value.trim()) {
+      $("verdict").textContent = "Start typing, or pick an example.";
+      $("pills").innerHTML = "";
+      $("json").textContent = "check(email)";
+      return;
+    }
+    const r = check(value, options);
+    const pills = [];
+    const pill = (cls, text) => pills.push(Object.assign(document.createElement("span"), { className: `pill ${cls}`, textContent: text }));
+    // A likely typo comes first: some typo domains (gmial.com) are also on the disposable list.
+    if (r.suggestion) pill("warn", "Probably a typo");
+    if (!r.valid) pill("bad", REASONS[r.reason] ?? "Invalid");
+    else if (!r.suggestion) pill("ok", "Looks good");
+    pill(r.disposable ? "bad" : "off", r.disposable ? "Disposable" : "Not disposable");
+    pill(r.role ? "warn" : "off", r.role ? "Role address" : "Personal address");
+    if (r.free) pill("info", "Free email provider");
+    $("verdict").textContent = r.suggestion
+      ? `Did you mean ${r.suggestion}?`
+      : r.valid ? "Accepted" : "Not accepted";
+    $("pills").replaceChildren(...pills);
+    $("json").textContent = `check(${JSON.stringify(value)})\n→ ${JSON.stringify(r, null, 2)}`;
+  }
+
+  function attach() {
+    detach();
+    detach = attachEmailHint(input, options);
+  }
+
+  input.addEventListener("input", () => render(input.value));
+  $("form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const r = check(input.value, options);
+    $("verdict").textContent = r.valid ? "This would sign up: " + r.email : "This would be stopped: " + (REASONS[r.reason] ?? "invalid");
+  });
+
+  $("chips").replaceChildren(...EXAMPLES.map((e) => {
+    const b = Object.assign(document.createElement("button"), { type: "button", textContent: e });
+    b.onclick = () => { input.value = e; input.dispatchEvent(new Event("input", { bubbles: true })); input.focus(); };
+    return b;
+  }));
+
+  $("strict").addEventListener("change", async (e) => {
+    if (e.target.checked) {
+      $("verdict").textContent = "Loading the full list…";
+      const { disposableDomains } = await import("https://cdn.jsdelivr.net/npm/mailsure@1.1.0/disposable/+esm");
+      options = { disposableDomains, allowDisposable: false };
+    } else {
+      options = {};
+    }
+    attach();
+    render(input.value);
+    runList();
+  });
+
+  // ---------------------------------------------------------------- list
+
+  $("list").value = ["ana.silva@gmail.com", "rahul@gmial.com", "priya.k@yahoo.co.in", "test@mailinator.com", "support@acme.in", "john..doe@example.com", "neha@hotmial.com", "info@company.co", "sam@0-mail.com", "kavya@rediffmail.com"].join("\n");
+
+  function runList() {
+    const emails = $("list").value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean).slice(0, 1000);
+    const rows = emails.map((e) => [e, check(e, options)]);
+    const cell = (text, cls = "") => Object.assign(document.createElement("td"), { textContent: text, className: cls });
+    const pillCell = (cls, text) => { const td = document.createElement("td"); td.append(Object.assign(document.createElement("span"), { className: `pill ${cls}`, textContent: text })); return td; };
+    const head = document.createElement("tr");
+    head.innerHTML = "<th>Address</th><th>Result</th><th>Suggestion</th><th>Flags</th>";
+    const trs = rows.map(([e, r]) => {
+      const tr = document.createElement("tr");
+      tr.append(
+        cell(e, "mono"),
+        r.suggestion ? pillCell("warn", "Typo?")
+          : !r.valid ? pillCell("bad", REASONS[r.reason] ?? "Invalid")
+          : r.disposable ? pillCell("warn", "Disposable")
+          : pillCell("ok", "OK"),
+        cell(r.suggestion ?? "", "mono"),
+        cell([r.disposable && "disposable", r.role && "role", r.free && "free"].filter(Boolean).join(", ")),
+      );
+      return tr;
+    });
+    $("list-table").replaceChildren(head, ...trs);
+    $("list-wrap").hidden = rows.length === 0;
+    const typos = rows.filter(([, r]) => r.suggestion).length;
+    const bad = rows.filter(([, r]) => !r.valid && !r.suggestion).length;
+    const throwaway = rows.filter(([, r]) => r.valid && !r.suggestion && r.disposable).length;
+    $("summary").textContent = `${rows.length} checked: ${rows.length - bad - typos - throwaway} OK, ${typos} likely typos, ${throwaway} disposable, ${bad} not accepted.`;
+  }
+  $("check-list").onclick = runList;
+
+  attach();
+  runList();
+</script>
+</body>
+</html>
