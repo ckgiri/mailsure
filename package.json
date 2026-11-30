@@ -1,6 +1,6 @@
 {
   "name": "mailsure",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "A lightweight, zero-dependency library to check email addresses at signup: syntax, typo suggestions (gmial.com → gmail.com), disposable, role and free addresses, and optional MX checks.",
   "keywords": [
     "email",

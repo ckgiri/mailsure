@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.1
+
+No changes to how the library behaves; upgrading is safe.
+
+- A live demo you can try in the browser: https://ckgiri.github.io/mailsure/, linked from the README.
+
 ## 1.1.0
 
 New features. Nothing changes for existing code; upgrading is safe.
