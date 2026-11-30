@@ -1,0 +1,82 @@
+{
+  "name": "mailsure",
+  "version": "1.0.0",
+  "description": "A lightweight, zero-dependency library to check email addresses at signup: syntax, typo suggestions (gmial.com → gmail.com), disposable, role and free addresses, and optional MX checks.",
+  "keywords": [
+    "email",
+    "validate",
+    "validator",
+    "email-validator",
+    "email-validation",
+    "typo",
+    "mailcheck",
+    "did-you-mean",
+    "disposable",
+    "temporary-email",
+    "role-account",
+    "mx",
+    "signup",
+    "form",
+    "verify",
+    "normalize",
+    "react",
+    "nextjs"
+  ],
+  "license": "MIT",
+  "author": "CK Giri <ckgdev@gmail.com>",
+  "homepage": "https://github.com/ckgiri/mailsure",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ckgiri/mailsure.git"
+  },
+  "bugs": {
+    "url": "https://github.com/ckgiri/mailsure/issues"
+  },
+  "type": "module",
+  "sideEffects": false,
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./dns": {
+      "import": {
+        "types": "./dist/dns.d.ts",
+        "default": "./dist/dns.js"
+      },
+      "require": {
+        "types": "./dist/dns.d.cts",
+        "default": "./dist/dns.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "CHANGELOG.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsup",
+    "test": "vitest run",
+    "typecheck": "tsc -p .",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.0",
+    "tsup": "^8.3.0",
+    "typescript": "^5.6.0",
+    "vitest": "^2.1.0"
+  }
+}
