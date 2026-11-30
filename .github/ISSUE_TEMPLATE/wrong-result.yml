@@ -1,0 +1,34 @@
+name: Wrong result
+description: An address is accepted or rejected wrongly, or gets a wrong suggestion.
+title: "Wrong result: "
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: "Please don't post a real person's address. Keep the domain and replace the part before @, e.g. jane.doe@gmial.com."
+  - type: input
+    id: address
+    attributes:
+      label: Address
+      placeholder: jane.doe@gmial.com
+    validations:
+      required: true
+  - type: textarea
+    id: got
+    attributes:
+      label: What mailsure returned
+      description: The result of check(), and the options you used.
+      render: js
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: mailsure version
+      placeholder: e.g. 1.0.0

@@ -10,7 +10,7 @@
   <a href="https://www.npmjs.com/package/mailsure?activeTab=dependencies"><img src="https://img.shields.io/badge/dependencies-0-brightgreen" alt="zero dependencies"></a>
   <a href="https://www.npmjs.com/package/mailsure"><img src="https://img.shields.io/npm/types/mailsure" alt="TypeScript types included"></a>
   <a href="LICENSE"><img src="https://img.shields.io/npm/l/mailsure" alt="MIT license"></a>
-  <a href="https://github.com/ckgiri/mailsure/issues"><img src="https://img.shields.io/badge/contributions-welcome-brightgreen" alt="contributions welcome"></a>
+  <a href="CONTRIBUTING.md"><img src="https://img.shields.io/badge/contributions-welcome-brightgreen" alt="contributions welcome"></a>
 </p>
 
 <p>
@@ -252,6 +252,8 @@ cd mailsure
 npm install
 npm test
 ```
+
+[CONTRIBUTING.md](CONTRIBUTING.md) covers setup, the project layout and the rules that keep mailsure reliable. Questions and ideas are welcome in [Discussions](https://github.com/ckgiri/mailsure/discussions), and everyone taking part follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 ## Changelog
 
