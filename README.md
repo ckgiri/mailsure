@@ -14,6 +14,7 @@
 </p>
 
 <p>
+  <a href="https://ckgiri.github.io/mailsure/"><b>Try it live</b></a> ·
   <a href="#installation">Installation</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#api">API</a> ·
@@ -28,6 +29,8 @@
 </div>
 
 **mailsure** is a lightweight, zero-dependency library that checks email addresses at signup. It validates the syntax, suggests fixes for typos like `gmial.com`, and flags disposable, role and free addresses. It runs in Node.js, browsers and edge runtimes.
+
+**[Try it live →](https://ckgiri.github.io/mailsure/)** type an email address and see typo suggestions and disposable checks as you type.
 
 ```js
 check("ana@gmial.com").suggestion
