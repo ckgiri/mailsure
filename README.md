@@ -31,6 +31,13 @@ check("ana@gmial.com").suggestion
 // → "ana@gmail.com"
 ```
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/ckgiri/mailsure/main/docs/mailsure-preview-dark.png">
+    <img src="https://raw.githubusercontent.com/ckgiri/mailsure/main/docs/mailsure-preview.png" alt="A signup form where the email rahul.sharma@gmial.com shows the hint: Did you mean rahul.sharma@gmail.com? Next to it, check() results: yahoo.co.ni and outlok.com get suggestions, mailinator.com is disposable, admin@ is a role address, amit..k@gmail.com is invalid, and a rediffmail.com address looks good." width="100%">
+  </picture>
+</p>
+
 ## ✨ Features
 
 - ✅ **Practical syntax checks**: the parts of RFC 5321/5322 that real mail servers accept, with a clear reason when an address fails

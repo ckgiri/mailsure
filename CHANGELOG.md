@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1
+
+No changes to how the library behaves; upgrading is safe.
+
+- README: a picture of the library in action, and links to the new contributing guide, Discussions and Code of Conduct.
+- The project is open to contributors: contributing guide, code of conduct, security policy, and issue and pull request templates.
+- Added a GitHub Actions workflow that publishes new versions to npm with provenance.
+
 ## 1.0.0
 
 First stable release. mailsure checks email addresses at signup, with no dependencies.
